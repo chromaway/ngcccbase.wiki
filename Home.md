@@ -1,1 +1,1 @@
-[ChromaToken specification](ChromaToken)
+[ChromaToken specification](wiki/ChromaToken)
