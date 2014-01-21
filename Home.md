@@ -1,1 +1,1 @@
-Welcome to the ngcccbase wiki!
+[ChromaToken specification](ChromaToken)
