@@ -6,5 +6,5 @@ ChromaToken specification describes how the colored coins concept is implemented
 4. [Colors](Colors)
 5. [Asset definitions](Asset definitions)
 6. [Wallet model](Wallet model)
-7. [Addresses and identifies](Addresses)
+7. [Color addresses](Addresses)
 8. [p2ptrade](p2ptrade)
