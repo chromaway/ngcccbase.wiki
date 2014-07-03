@@ -19,3 +19,12 @@ However, associating colorvalues with number satoshis can be limiting in case ap
 
 Another important difference between EPOBC and OpenAssets is that in case with EPOBC total amount of colored coins of a specific color is defined in genesis transaction and cannot be changed.
 
+## High-level description
+
+Each transaction which transfers or creates EPOBC coins must have a transaction-tag, which is placed into nSequence of the first input (this field is otherwise unused). Tags for genesis and transfer transactions are different. Additionally, this tag encodes amount of padding used for outputs of this transaction.
+
+Padding is either 0 (no padding used), or `2^pc` for ` 1 <= pc <= 63`, where pc is padding code contained in nSequence tag.
+
+Color kernel is identical to simple OBC color kernel once satoshi values of inputs and outputs are reduced by corresponding padding values. (For inputs, we use padding of transaction it came from.)
+
+Particularly, if padding of a transaction is zero, and padding of transactions referenced by inputs are also zero, produced coloring as same as OBC.
