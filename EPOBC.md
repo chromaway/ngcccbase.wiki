@@ -25,6 +25,6 @@ Each transaction which transfers or creates EPOBC coins must have a transaction-
 
 Padding is either 0 (no padding used), or `2^pc` for ` 1 <= pc <= 63`, where pc is padding code contained in nSequence tag.
 
-Color kernel is identical to simple OBC color kernel once satoshi values of inputs and outputs are reduced by corresponding padding values. (For inputs, we use padding of transaction it came from.)
+Color kernel is identical to simple [OBC](https://github.com/bitcoinx/ngcccbase/wiki/Colors#order-based-coloring) color kernel once satoshi values of inputs and outputs are reduced by corresponding padding values. (For inputs, we use padding of transaction it came from.)
 
 Particularly, if padding of a transaction is zero, and padding of transactions referenced by inputs are also zero, produced coloring as same as OBC.
