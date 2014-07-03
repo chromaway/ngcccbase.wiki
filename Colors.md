@@ -20,7 +20,7 @@ _Order-based coloring_ is simple and straightforward, but it has certain disadva
 
 Second problem is that it isn't possible to identify outputs which potentially have non-null colorvalues by considering a transaction in isolation, and for this reason thin clients which use backward scan to find colorvalues have to do this scan for uncolored outputs (ones having null colorstate), which can be very computationally expensive.
 
-### [ITOG](ITOG)
+### [EPOBC](EPOBC)
 
 ## Color descriptors
 
