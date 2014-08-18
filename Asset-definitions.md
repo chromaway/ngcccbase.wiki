@@ -13,7 +13,7 @@ For example, asset definition can be represented as a JSON object:
     }
 
  * color_set is a list of color descriptors which are used by this asset
- * monikers: Mames user can use to refer to this asset. First moniker in this list is a canonical name of the asset.
+ * monikers: Names user can use to refer to this asset. First moniker in this list is a canonical name of the asset.
  * unit: Amount of colorvalue atoms in one unit of asset. Wallet's user interface shows asset values in units. Setting unit to 1 or removing this property will make unit and atom the same.
 
 
