@@ -11,8 +11,8 @@ This approach is also known as "colored coins" [Rosenfeld 2012, Mizrahi 2013], a
 
 In this paper we introduce the model, its interaction with decentralized consensus protocols and potential uses.
 
-The model
----------
+The transaction graph model
+---------------------------
 
 The key component of the model is a _transaction graph_. It is a directed acyclic graph (DAG) vertices of which are transactions and edges represent dependence of one transaction on another. (I.e. it is a graph of a transaction dependence binary relationship.)
 
@@ -68,3 +68,29 @@ One particular example of a consensus mechanism structure is a synchronization o
 Suppose function `add(T, G)` adds a transaction to a graph, i.e. the result of that function is a graph G' which includes T and all edges which correspond to T's dependencies. Having an ordered list of transacftions, we can add them to graph one by one, e.g. removing ones which do not result in a correct transaction graph. E.g. G0 is an empty graph. `G_i'` is `add(T_i, G_i-1)`, and `G_i` is `G_i'` if `G_i'` is a correct transaction graph, otherwise it is `G_i-1`. `G_N` is the current correct transaction graph built from a list `T_1..T_N`.
 
 High-level concepts such as balances, keys, payments, etc. can be introduced on top of the base TLS. For example, in a basic case, available balance can be defined as a maximum coinvalue over all transactions which wallet can construct and add to the current graph in such a way that the result graph is valid.
+
+The coin-based model
+--------------------
+
+The transaction graph model described above is very general, but functions which operate on graphs make analysis and implementation rather inconvenient. In this section we introduce an alternative coin-based model, which can be demonstrated to be equally powerful to transaction graph model.
+
+The idea behind it is that instead of working with a graph as a whole we can introduce a _coin kernel_ function which will process elements of the graph (transactions) one by one, and then run it over the whole graph, preserving intermediate results as _coinstates_. Coinstate is simply the state of processing which will be associated with every coin of a graph after the process is complete.
+
+The coin kernel function takes a transaction T and a list of its input coinstates (corresponding to coinstates of coins they are referring to) as parameters, and yields a list of output coinstates.
+
+We will define two special coinstates: `invalid` and `undefined`, otherwise, coinstates can be of an arbitrary type.
+
+To process a graph, we need to obtain a topological ordering in which a transaction always comes after transactions it depends on. Suppose for graph G we have a transaction ordering T_1..T_N. We will keep track of coin states via coinstate sets: sets of pairs (coin, coinstate) which associate a coin with its coinstate. The initial coinstate set S_0 is empty. S_i is obtained through the following algorithm:
+
+1. extract coinstates of T_i's inputs from S_i-1 using `undefined` for missing coins
+2. obtain output coinstates via `kernel(T, input_coinstates)`
+3. S_i is a union of S_i-1 with coinstates of outputs of T
+
+S_N will have coinstates of all outputs of transactions of G. Let's call it a coinstate set of G.
+
+Now we can describe how to go from the coin kernel to functions which introduce transaction-level semantics in transaction graph model. Suppose `CSS(G)` is the coinstate set of G obtained through aforementioned algorithm. We need can define `invalid(T, G)` and `coinvalue(T, G)` in terms of `CSS(G)`:
+
+1. `invalid(T, G)` is true when one of output coinstates of transaction T is invalid according to `CSS(G)`
+2. `coinvalue(coin, G)` can be obtained from the corresponding coinstate, i.e. it equals `coinvalue'(get_coinstate(coin, CSS(G)))`
+
+Let's define a strict coin kernel as a coin kernel which yields `invalid` coinstates for all outputs when at least one of input coinstates is `invalid`, and `undefined` for all coinstates if at least one input coinstate is undefined (and there are no invalid input coinstates). For a strict coin kernel, a transaction is valid in G iff none of its output coinstates are invalid or undefined.
