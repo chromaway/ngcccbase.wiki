@@ -1,0 +1,84 @@
+## EPOBC
+
+EPOBC is one of possible ways of encoding colored coin transfers within Bitcoin transactions. (Also known as "color kernels".)
+
+Color values are associated with Bitcoin transaction outputs, and are encoded using output values: 1 atom of a color value is 1 satoshi. However, we also add a certain amount of padding satoshi to satisfy Bitcoin node policies (see below).
+
+## Types of transactions
+
+EPOBC introduces two types of transactions:
+
+ * genesis transactions create new colored coins (of a new color); they are used for issuance
+ * transfer transactions transfers existing colored coins
+
+If colored coins are used as inputs in a transaction which isn't a transfer transaction, their value is lost, it is not transferred to outputs of this or other transaction. Also the value of colored coins might be lost in a malformed transaction.
+
+## Transaction tags
+
+
+EPOBC-encoded colored coin transactions are marked in a special way to distinguish them from normal Bitcoin transactions. This is done by putting a certain tag value into a nSequence field of transaction's first input. nSequence is always present, but is otherwise unused, which means that this way of marking has zero overhead (unlike OP_RETURN-based which increases the size of the transaction).
+
+nSequence is a 32-bit integer, and 6 of its least-significant bits encode the tag. Transfer transactions and genesis transactions have different tags:
+
+ * bit sequence 110011 is a tag of a transfer transaction. Its hexadecimal value is 0x33.
+ * bit sequence 100101 is a tag of a genesis transaction. Its hexadecimal value is 0x25.
+
+Code which distinguishes transfer and genesis transaction:
+
+    # get nSequence of the first input
+    tag_nSequence = transaction.inputs[0].nSequence
+    # extract its lowest 6 bits
+    tag = tag_nSequence & 0x3F
+    if tag == 0x25:
+        transaction_type = 'genesis'
+    elif tag == 0x33:
+        transaction_type = 'transfer'
+    else:
+        transaction_type = 'none'
+
+Further treatment depends on transaction type. However, both transfer and genesis transactions have padding.
+
+## Padding
+
+Bitcoin node policies require outputs to have at least a certain Bitcoin value, which is, at time of writing, 546 satoshi, but might change in future. We use padding to satisfy this policy, Bitcoin value of a colored coin output is computed as:
+
+    Bitcoin output value = padding + color value
+
+where padding is either 0 (when `color value` is above the current dust threshold) or 2^n for some n. Padding is fixed at the time a transaction is composed and is encoded into the transaction itself. (This is necessary for unambiguous decoding, as dust threshold, and thus required padding, might change with time.)
+
+Padding value is also encoded in the nSequence field of the first input, in the 6th to 12th least significant bits. Here's code which computes padding:
+
+    # get nSequence of the first input
+    tag_nSequence = transaction.inputs[0].nSequence
+    # extract 6th to 12th lowest bits
+    padding_n = (tag_nSequence & 0x0FC0) >> 6
+    if padding_n == 0:
+        padding = 0
+    else:
+        padding = 2 ** padding_n
+
+### Padding and tag extraction example
+
+  First input of transaction [b3e4b52bf5be0450170cedea0935b70a003b3c3c5841ba528c7bee00f623aff3](http://explorer.chain.com/transactions/b3e4b52bf5be0450170cedea0935b70a003b3c3c5841ba528c7bee00f623aff3) has nSequence = 883.
+
+    tag_nSequence = 883
+    tag = tag_nSequence & 0x3F 
+    # tag == 0x33, a transfer tag
+    padding_n = (tag_nSequence & 0x0FC0) >> 6 
+    # padding_n = 13
+    padding = 2 ** padding_n
+    # padding = 8192
+
+Thus 8192 are used as a padding. The value of the first output is 8292, thus if it is a valid EPOBC transaction, a color value of 8292 - 8192 = 100 was encoded.
+
+## Genesis transactions
+
+A genesis transaction creates new colored coins, which are assigned to its first output. Value of the first output is used to determine how many coins were issued:
+
+   color_value = bitcoin_value - padding
+
+All other outputs are assigned null colorvalue. Hash of the transaction becomes an identifier of a new color. When encoded as a color descriptor (URI), this identifier is "epobc:<hash of genesis transaction>:0:<block height hint>". Block height hint is a height of chain at time of issuance. 
+
+## Transfer transactions
+
+A transfer transaction has one or more colored inputs. Inputs do not need to be of the same color, e.g. "gold" and "silver" can be transferred within one transaction, which is useful for peer-to-peer trade.
