@@ -99,7 +99,15 @@ However, if client is interested only in a single color (e.g. it only care about
 
 Step 2 introduces a notion of input-output matching. This matching depends on the order of inputs and outputs within a transaction and their bitcoin values, but not color values. This means that you can find matching inputs even if you don't know their colorvalues, which is important for thin clients which compute colorvalues using recursive scanning.
 
-Inputs which match the output in question can be found through the following algorithm:
+Matching between inputs and outputs can be found through the following process:
+
+1. Discard all inputs which do not come from EPOBC-tagged transactions and all inputs after them. 
+2. Find value wiihout padding (value_wop) for every input and output, as `bitcoin value - padding`. For inputs we use padding of the transaction they are referring to, not the spending transaction. (I.e. value_wop of an input is same as value_wop of the output it is points to.)
+2. Discard all inputs and outputs with is negative or equal to zero, and all inputs/outputs after that.
+3. Each input and output corresponds to a line segment of the length value_wop, see the picture.
+4. If a segment of input i overlaps with a segment of input j, input i matches output j.
+
+This can be formalized as following:
 
    1. For every output, compute a value without padding (value_wop) as its `bitcoin_value - padding`, where padding is the padding of the transaction we're scanning.
    2. If there is an output with negative value_wop which precedes the output in question, return an empty list. (No matching inputs found: output cannot be colored.)
@@ -108,10 +116,6 @@ Inputs which match the output in question can be found through the following alg
    5. If input doesn't come from a transaction with EPOBC tag (genesis or transfer), break and return the list collector so far. (Potentially, an empty list).
    5. Compute input's value without padding as `bitcoin_value - padding` where padding is the padding of the transaction they come from (i.e. "previous transaction"). (_Note:_: padding can different from padding of the transaction.)
    6. If input's value_wop is negative, break and return the list collected so far.
-   7. If input overlaps with output in question, add it to the list. Overlap between segments `[input_running_sum, input_running_sum + input_wop]` and `[output_preceding_sum, output_preceding_sum + output_wop]` can be computed using the following condition:  `((input_running_sum < (output_preceding_sum + output_value_wop)) and                 ((input_running_sum + input_value_wop) > output_preceding_sum)`.
+   7. If input overlaps with output in question, add it to the list. Overlap between segments `[input_running_sum, input_running_sum + input_value_wop]` and `[output_preceding_sum, output_preceding_sum + output_value_wop]` can be computed using the following condition:  `((input_running_sum < (output_preceding_sum + output_value_wop)) and                 ((input_running_sum + input_value_wop) > output_preceding_sum)`.
    8. Increment input_running_sum with input_value_wop.
-
-
-
-
 
