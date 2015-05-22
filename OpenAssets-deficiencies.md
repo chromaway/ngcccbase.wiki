@@ -33,13 +33,13 @@ This can create a significant problem for thin clients, which would need to vali
 
 For example, suppose a wallet is optimized to work with a specific asset of a specific issuer, e.g. gold. But a gold coin it receives might have been bought for USD at some point of its history, and now this client needs to check both gold and USD asset history to validate this coin. Thus, in general case, amount of data which is sent for validation is unbound, even for a wallet which is designed to work with a limited number of assets.
 
-**Importance.** This deficiency creates a real, intractable problem for applications involving validation on resource-constrained devices, e.g. **smart property** and autentication/authorization-like applications, such as tickets, passes etc. Indeed, suppose a smart property device like a car grants access to a colored coin owner. When ownership is transferred, it needs to validate a coin. In a situation where a car was bought using an atomic swap transaction for gold, car's smart property chip will need to validate both car coin and gold coin, but gold transfer history might involve millions of transactions, and thus it might be not possible to validate it within a constrained memory available to the chip.
+**Importance.** This deficiency creates a real, intractable problem for applications involving validation on resource-constrained devices, e.g. **smart property** and authentication/authorization-like applications, such as tickets, passes etc. Indeed, suppose a smart property device like a car grants access to a colored coin owner. When ownership is transferred, it needs to validate a coin. In a situation where a car was bought using an atomic swap transaction for gold, car's smart property chip will need to validate both car coin and gold coin, but gold transfer history might involve millions of transactions, and thus it might be not possible to validate it within a constrained memory available to the chip.
 
 Likewise, when ticket was bought for colored-coin-USD, a ticket verification device would need to go through colored-coin-USD history, etc.
 
 Thus we can conclude that OpenAssets is not suitable for smart property and property market applications, which are considered one of the biggest practical colored coin applications.
 
-But tbis also make it less useful for currency-like applications: if a currency based on OpenAssets protocol can't be used to buy smart property (unlike currency based on other colored coins protocols), it is less useful to end users.
+But this also make it less useful for currency-like applications: if a currency based on OpenAssets protocol can't be used to buy smart property (unlike currency based on other colored coins protocols), it is less useful to end users.
 
 But even if we put smart property and similar applications aside, this deficiency can lead to a bad performance for all thin clients, as a wallet needs to validate even assets it haven't received. Thus quite likely mobile wallets built on top of OpenAssets protocol will have to resort to a centralized validation, which largely undermines the whole idea of using colored coins. (Why not just use SQL if you can't validate it anyway?)
 
@@ -79,7 +79,7 @@ The whole point of using Bitcoin protocol for this kind of applications is that 
 
 This means that OpenAssets, which lacks a notion of unique assets, is unsuitable for this kind of applications. The fact that the issuer might destroy his private key is not a solution, as it's not possible to enforce or guarantee that. And if the issuer is able to issue more colored coins, he retains a control of the property, and thus make colored coin ownership tracking method no better than a centralized ownership tracking.
 
-Let's consider a concrete example: In cases with genesis-based colored coins, a can manufacturer can embed a genesis hash (which identifies the color) into car's ownerhship check chip. Ownership token can later be transferred to the buyer, and nobody, nor even car manufacturer will be able to override this without removing the chip.
+Let's consider a concrete example: In cases with genesis-based colored coins, a car manufacturer can embed a genesis hash (which identifies the color) into car's ownerhship check chip. Ownership token can later be transferred to the buyer, and nobody, nor even car manufacturer will be able to override this without removing the chip.
 
 On the other hand, address-based colored coin protocols, such as OpenAssets, leave a back door: the original issuer might retain a private key which can be used to create additional tokens, indistinghishable from the original one on the protocol level. The issuer might claim that the private key was destroyed, but this cannot be enforced. Even if the issuer willingly tries to destoy the private key, there is a number of ways how it might be leaked at later time:
 
